@@ -21,3 +21,16 @@ MFA enrollment is a separate control. To verify enforcement, record the sign-in 
 ## Audit follow-up
 
 For a repeat test, correlate the test time and principal with CloudTrail management events. Record the event name, target resource, error code and request ID. Redact identifiers before sharing a report.
+
+## Automated policy review
+
+The [Python policy audit](policy-audit/audit_policy.py) flags wildcard actions and resources in Allow statements, plus NotAction and NotResource for manual review. It requires no AWS credentials or external dependencies.
+
+```sh
+python3 policy-audit/audit_policy.py policy-audit/example.json
+python3 -m unittest discover -s policy-audit -v
+```
+
+The synthetic example is expected to produce two findings. [Six regression tests](policy-audit/test_audit_policy.py) cover broad and scoped grants, Deny statements, partial wildcards, NotAction and empty policies. [GitHub Actions validation](https://github.com/Amir-Fadelelsaid/AWS-IAM-least-privilege-mfa-lab/actions/workflows/policy-audit.yml) records execution.
+
+This is a review heuristic, not an effective-permissions evaluator. Wildcards can be necessary for some AWS operations; conditions, resource policies, boundaries, SCPs and MFA enforcement are not evaluated. No findings does not imply a secure policy. Use AWS IAM Access Analyzer and authorized live tests for further validation.
